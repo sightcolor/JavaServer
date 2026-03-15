@@ -21,12 +21,7 @@ public class AuthController {
      */
     @PostMapping("/login")
     public Result<Map<String, Object>> login(@RequestBody LoginDTO loginDTO) {
-        Map<String, Object> data = authService.login(loginDTO);
-        if (data != null) {
-            return Result.success(data);
-        } else {
-            return Result.error(401, "用户名或密码错误");
-        }
+        return Result.success(authService.login(loginDTO));
     }
 
     /**
@@ -34,11 +29,7 @@ public class AuthController {
      */
     @PostMapping("/register")
     public Result<Void> register(@RequestBody RegisterDTO registerDTO) {
-        try {
-            authService.register(registerDTO);
-            return Result.success();
-        } catch (Exception e) {
-            return Result.error(400, "注册失败: " + e.getMessage());
-        }
+        authService.register(registerDTO);
+        return Result.success();
     }
 }

@@ -1,7 +1,9 @@
 package com.graduation.delivery.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.graduation.delivery.controller.dto.OrderDTO;
 import com.graduation.delivery.controller.vo.OrderPoolVO;
 import com.graduation.delivery.entity.Commander;
 import com.graduation.delivery.entity.Orders;
@@ -11,9 +13,9 @@ import com.graduation.delivery.service.OrdersService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -59,5 +61,38 @@ public class OrdersServiceImpl extends ServiceImpl<OrdersMapper, Orders> impleme
         }
 
         return resultList;
+    }
+
+    @Override
+    public void submitOrder(OrderDTO orderDTO, Long commanderId) {
+        Orders orders = new Orders();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+        orders.setOrderNo("ORD" + sdf.format(new Date()) + "-" + UUID.randomUUID().toString().substring(0, 4));
+        orders.setCommanderId(commanderId);
+        orders.setDemandWeight(orderDTO.getDemandWeight());
+        orders.setWindowStartTime(orderDTO.getWindowStartTime());
+        orders.setWindowEndTime(orderDTO.getWindowEndTime());
+        orders.setRemark(orderDTO.getRemark());
+        
+        // 模拟填写经纬度（实际中应该从commander表中查出坐标后填充）
+        orders.setLng(new BigDecimal("116.397428"));
+        orders.setLat(new BigDecimal("39.90923"));
+        orders.setStatus(0); // 默认待规划
+        orders.setCreateTime(new Date());
+
+        this.save(orders);
+    }
+
+    @Override
+    public Page<Orders> getOrderPageByCommander(Long commanderId, Integer page, Integer size, Integer status) {
+        Page<Orders> pageParam = new Page<>(page, size);
+        LambdaQueryWrapper<Orders> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Orders::getCommanderId, commanderId);
+        if (status != null) {
+            wrapper.eq(Orders::getStatus, status);
+        }
+        wrapper.orderByDesc(Orders::getCreateTime);
+
+        return this.page(pageParam, wrapper);
     }
 }

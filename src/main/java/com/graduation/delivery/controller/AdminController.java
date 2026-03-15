@@ -1,17 +1,15 @@
 package com.graduation.delivery.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.graduation.delivery.common.Result;
 import com.graduation.delivery.controller.dto.DispatchTriggerDTO;
 import com.graduation.delivery.controller.dto.RouteAdjustDTO;
 import com.graduation.delivery.controller.vo.OrderPoolVO;
 import com.graduation.delivery.controller.vo.RoutePlanVO;
+import com.graduation.delivery.entity.Commander;
+import com.graduation.delivery.entity.SysAdmin;
 import com.graduation.delivery.entity.Vehicle;
-import com.graduation.delivery.service.AlgoDispatchService;
-import com.graduation.delivery.service.OrdersService;
-import com.graduation.delivery.service.RoutePlanService;
-import com.graduation.delivery.service.VehicleService;
+import com.graduation.delivery.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,6 +32,10 @@ public class AdminController {
     private AlgoDispatchService algoDispatchService;
     @Autowired
     private RoutePlanService routePlanService;
+    @Autowired
+    private CommanderService commanderService;
+    @Autowired
+    private SysAdminService sysAdminService;
 
     /**
      * 3.1 车辆资源分页查询
@@ -42,14 +44,7 @@ public class AdminController {
     public Result<Page<Vehicle>> getVehiclePage(
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "10") Integer size) {
-
-        Page<Vehicle> pageParam = new Page<>(page, size);
-        // 查询状态正常的可用车辆
-        LambdaQueryWrapper<Vehicle> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Vehicle::getStatus, 1);
-        Page<Vehicle> resultPage = vehicleService.page(pageParam, wrapper);
-
-        return Result.success(resultPage);
+        return Result.success(vehicleService.getAvailableVehiclePage(page, size));
     }
 
     /**
@@ -60,6 +55,43 @@ public class AdminController {
         // 调用Service查询并拼接返回结果
         List<OrderPoolVO> poolList = ordersService.getPendingOrderPool();
         return Result.success(poolList);
+    }
+
+    /**
+     * 3.3 查询待审核的团长申请列表
+     */
+    @GetMapping("/commander/pending")
+    public Result<List<Commander>> getPendingCommanders() {
+        return Result.success(commanderService.getPendingCommanders());
+    }
+
+    /**
+     * 3.3 审核通过团长申请
+     */
+    @PostMapping("/commander/approve/{id}")
+    public Result<Void> approveCommander(@PathVariable Long id) {
+        commanderService.approveCommander(id);
+        return Result.success();
+    }
+
+    /**
+     * 3.6 驳回团长申请
+     */
+    @PostMapping("/commander/reject/{id}")
+    public Result<Void> rejectCommander(@PathVariable Long id) {
+        commanderService.rejectCommander(id);
+        return Result.success();
+    }
+
+    /**
+     * 3.4 新增管理员 (限 ID < 10 的管理员操作)
+     */
+    @PostMapping("/sys-admin")
+    public Result<Void> addAdmin(@RequestBody SysAdmin newAdmin) {
+        // 模拟从Token获取当前管理员ID
+        Long currentAdminId = 1L; 
+        sysAdminService.addAdmin(currentAdminId, newAdmin);
+        return Result.success();
     }
 
     /**
