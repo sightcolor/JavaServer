@@ -7,12 +7,14 @@ import com.graduation.delivery.controller.dto.RouteAdjustDTO;
 import com.graduation.delivery.controller.vo.OrderPoolVO;
 import com.graduation.delivery.controller.vo.RoutePlanVO;
 import com.graduation.delivery.entity.Commander;
+import com.graduation.delivery.entity.Depot;
 import com.graduation.delivery.entity.SysAdmin;
 import com.graduation.delivery.entity.Vehicle;
 import com.graduation.delivery.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,15 +38,73 @@ public class AdminController {
     private CommanderService commanderService;
     @Autowired
     private SysAdminService sysAdminService;
+    @Autowired
+    private DepotService depotService;
 
     /**
-     * 3.1 车辆资源分页查询
+     * 3.1 车辆资源分页查询 (支持条件过滤)
      */
     @GetMapping("/vehicle/page")
     public Result<Page<Vehicle>> getVehiclePage(
             @RequestParam(defaultValue = "1") Integer page,
-            @RequestParam(defaultValue = "10") Integer size) {
-        return Result.success(vehicleService.getAvailableVehiclePage(page, size));
+            @RequestParam(defaultValue = "10") Integer size,
+            @RequestParam(required = false) String plateNo,
+            @RequestParam(required = false) String driverName,
+            @RequestParam(required = false) Integer status) {
+        return Result.success(vehicleService.getVehiclePage(page, size, plateNo, driverName, status));
+    }
+
+    /**
+     * 新增接口：查询配送中心信息 (配送起点)
+     */
+    @GetMapping("/depot")
+    public Result<Depot> getDepot() {
+        return Result.success(depotService.getDepot());
+    }
+
+    /**
+     * 新增接口：更新配送中心 (支持在地图选择后提交坐标和地址)
+     */
+    @PostMapping("/depot")
+    public Result<Void> updateDepot(@RequestBody Depot depot) {
+        depotService.updateDepot(depot);
+        return Result.success();
+    }
+
+    /**
+     * 3.2 车辆资源 - 新增
+     */
+    @PostMapping("/vehicle")
+    public Result<Void> addVehicle(@RequestBody Vehicle vehicle) {
+        vehicle.setCreateTime(new Date());
+        vehicleService.save(vehicle);
+        return Result.success();
+    }
+
+    /**
+     * 3.2 车辆资源 - 修改
+     */
+    @PutMapping("/vehicle")
+    public Result<Void> updateVehicle(@RequestBody Vehicle vehicle) {
+        vehicleService.updateById(vehicle);
+        return Result.success();
+    }
+
+    /**
+     * 3.2 车辆资源 - 删除
+     */
+    @DeleteMapping("/vehicle/{id}")
+    public Result<Void> deleteVehicle(@PathVariable Long id) {
+        vehicleService.removeById(id);
+        return Result.success();
+    }
+
+    /**
+     * 3.2 车辆资源 - 详情查询
+     */
+    @GetMapping("/vehicle/{id}")
+    public Result<Vehicle> getVehicleDetail(@PathVariable Long id) {
+        return Result.success(vehicleService.getById(id));
     }
 
     /**

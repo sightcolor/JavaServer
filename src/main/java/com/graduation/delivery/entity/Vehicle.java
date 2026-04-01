@@ -17,6 +17,9 @@ public class Vehicle {
     @TableId(type = IdType.AUTO)
     private Long id;                  // 车辆ID
     private String plateNo;           // 车牌号
+    private String vehicleModel;      // 车型
+    private String engineNo;          // 发动机号
+    private Date buyDate;             // 购买日期
     private String driverName;        // 司机姓名
     private String driverPhone;       // 司机电话
     private BigDecimal maxCapacity;   // 最大载荷容量(kg/体积)

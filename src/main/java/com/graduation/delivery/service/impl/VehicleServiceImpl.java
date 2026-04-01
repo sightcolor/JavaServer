@@ -11,10 +11,21 @@ import org.springframework.stereotype.Service;
 @Service
 public class VehicleServiceImpl extends ServiceImpl<VehicleMapper, Vehicle> implements VehicleService {
     @Override
-    public Page<Vehicle> getAvailableVehiclePage(Integer page, Integer size) {
+    public Page<Vehicle> getVehiclePage(Integer page, Integer size, String plateNo, String driverName, Integer status) {
         Page<Vehicle> pageParam = new Page<>(page, size);
         LambdaQueryWrapper<Vehicle> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Vehicle::getStatus, 1);
+        
+        if (plateNo != null && !plateNo.isEmpty()) {
+            wrapper.like(Vehicle::getPlateNo, plateNo);
+        }
+        if (driverName != null && !driverName.isEmpty()) {
+            wrapper.like(Vehicle::getDriverName, driverName);
+        }
+        if (status != null) {
+            wrapper.eq(Vehicle::getStatus, status);
+        }
+        
+        wrapper.orderByDesc(Vehicle::getCreateTime);
         return this.page(pageParam, wrapper);
     }
 }
