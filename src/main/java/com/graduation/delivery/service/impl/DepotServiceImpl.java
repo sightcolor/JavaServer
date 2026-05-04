@@ -17,13 +17,7 @@ public class DepotServiceImpl extends ServiceImpl<DepotMapper, Depot> implements
     public Depot getDepot() {
         Depot depot = getById(DEPOT_ID);
         if (depot == null) {
-            // 系统层面返回默认，但通常由数据库初初始化
-            depot = new Depot();
-            depot.setId(DEPOT_ID);
-            depot.setName("默认配送中心");
-            depot.setAddress("未设置地址");
-            depot.setLng(java.math.BigDecimal.valueOf(116.3800));
-            depot.setLat(java.math.BigDecimal.valueOf(39.9000));
+            throw new com.graduation.delivery.common.BusinessException("配送中心未设置，请先在前端设置");
         }
         return depot;
     }

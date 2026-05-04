@@ -22,6 +22,7 @@ public class RoutePlanVO {
         private Long recordId;
         private Long orderId;
         private String communityName;
+        private String address;
         private BigDecimal lng;
         private BigDecimal lat;
         private Integer visitSequence;

@@ -4,10 +4,12 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.graduation.delivery.controller.dto.RouteAdjustDTO;
 import com.graduation.delivery.controller.vo.RoutePlanVO;
+import com.graduation.delivery.entity.Commander;
 import com.graduation.delivery.entity.DeliveryRecord;
 import com.graduation.delivery.entity.Orders;
 import com.graduation.delivery.entity.RoutePlan;
 import com.graduation.delivery.entity.Vehicle;
+import com.graduation.delivery.mapper.CommanderMapper;
 import com.graduation.delivery.mapper.DeliveryRecordMapper;
 import com.graduation.delivery.mapper.OrdersMapper;
 import com.graduation.delivery.mapper.RoutePlanMapper;
@@ -29,6 +31,8 @@ public class RoutePlanServiceImpl extends ServiceImpl<RoutePlanMapper, RoutePlan
     private DeliveryRecordMapper deliveryRecordMapper;
     @Autowired
     private OrdersMapper ordersMapper;
+    @Autowired
+    private CommanderMapper commanderMapper;
 
     @Override
     public List<RoutePlanVO> getRoutePlansByBatchNo(String batchNo) {
@@ -70,8 +74,15 @@ public class RoutePlanServiceImpl extends ServiceImpl<RoutePlanMapper, RoutePlan
                 if (order != null) {
                     nodeVO.setLng(order.getLng());
                     nodeVO.setLat(order.getLat());
-                    // 如果需要communityName，这里可能需要进一步关联Commander，为简化此处省略
-                    nodeVO.setCommunityName("预留小区名称"); 
+                    
+                    Commander commander = commanderMapper.selectById(order.getCommanderId());
+                    if (commander != null) {
+                        nodeVO.setCommunityName(commander.getCommunityName() != null ? commander.getCommunityName() : "");
+                        nodeVO.setAddress(commander.getAddress() != null ? commander.getAddress() : "");
+                    } else {
+                        nodeVO.setCommunityName(""); 
+                        nodeVO.setAddress("");
+                    }
                 }
                 nodeVOs.add(nodeVO);
             }

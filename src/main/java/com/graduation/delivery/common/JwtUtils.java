@@ -32,4 +32,28 @@ public class JwtUtils {
                 .parseClaimsJws(token)
                 .getBody();
     }
+
+    /**
+     * 从 Token 中获取用户 ID
+     */
+    public static Long getUserId(String token) {
+        try {
+            Claims claims = parseToken(token);
+            return Long.parseLong(claims.get("userId").toString());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * 从 Token 中获取角色
+     */
+    public static String getRole(String token) {
+        try {
+            Claims claims = parseToken(token);
+            return claims.get("role").toString();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

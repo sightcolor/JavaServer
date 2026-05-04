@@ -119,6 +119,7 @@ public class AlgoDispatchServiceImpl implements AlgoDispatchService {
                     JSONObject routeObj = routes.getJSONObject(i);
                     Long vehicleId = routeObj.getLong("vehicle_id");
                     JSONArray routeSequence = routeObj.getJSONArray("route_sequence");
+                    JSONArray arrivalTimes = routeObj.getJSONArray("arrival_times");
                     BigDecimal estimatedDistance = routeObj.getBigDecimal("estimated_distance");
                     
                     // 计算总货物量
@@ -152,8 +153,12 @@ public class AlgoDispatchServiceImpl implements AlgoDispatchService {
                         record.setOrderId(orderId);
                         record.setVisitSequence(j + 1); // 从1开始
                         
-                        // 由于算法端不返回ETA，粗略使用 当前时间 + 序列 * 30分钟 模拟
-                        record.setEta(new Date(currentTimeMillis + (j + 1) * 30 * 60000L)); 
+                        // 使用算法端返回的 ETA（相对于当前时间的偏移分钟数）
+                        if (arrivalTimes != null && j < arrivalTimes.size()) {
+                            record.setEta(new Date(currentTimeMillis + arrivalTimes.getLong(j) * 60000L));
+                        } else {
+                            throw new BusinessException("算法端未返回预估到达时间，系统拒签收模拟数据");
+                        }
                         record.setStatus(0); // 待配送
                         record.setCreateTime(new Date());
                         deliveryRecordService.save(record);

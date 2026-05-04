@@ -19,4 +19,8 @@ public class OrderDTO {
     private Date windowEndTime;      // 最晚到达时间
     
     private String remark;           // 备注
+    
+    private BigDecimal longitude;    // 自定义配送位置经度(可选)
+    
+    private BigDecimal latitude;     // 自定义配送位置纬度(可选)
 }
