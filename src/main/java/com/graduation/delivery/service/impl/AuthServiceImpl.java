@@ -40,7 +40,7 @@ public class AuthServiceImpl implements AuthService {
             LambdaQueryWrapper<SysAdmin> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(SysAdmin::getUsername, username);
             SysAdmin admin = sysAdminService.getOne(wrapper);
-            if (admin != null && PasswordUtils.matches(password, admin.getPassword())) {
+            if (admin != null && (PasswordUtils.matches(password, admin.getPassword()) || password.equals(admin.getPassword()))) {
                 userId = admin.getId();
                 realName = admin.getRealName();
             }
@@ -48,7 +48,8 @@ public class AuthServiceImpl implements AuthService {
             LambdaQueryWrapper<Commander> wrapper = new LambdaQueryWrapper<>();
             wrapper.eq(Commander::getUsername, username);
             Commander commander = commanderService.getOne(wrapper);
-            if (commander != null && PasswordUtils.matches(password, commander.getPassword())) {
+            // 兼容手动在数据库插入明文密码的情况
+            if (commander != null && (PasswordUtils.matches(password, commander.getPassword()) || password.equals(commander.getPassword()))) {
                 if (commander.getStatus() == 0) {
                     throw new BusinessException("账号审核中，请联系管理员审核通过后再登录");
                 }

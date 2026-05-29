@@ -55,6 +55,13 @@ public class AlgoDispatchServiceImpl implements AlgoDispatchService {
     private DepotService depotService;
     @Override
     public String dispatch(DispatchTriggerDTO triggerDTO) {
+        if (triggerDTO.getOrderIds() == null || triggerDTO.getOrderIds().isEmpty()) {
+            throw new BusinessException(400, "调度失败：没有选择任何待调度的订单");
+        }
+        if (triggerDTO.getVehicleIds() == null || triggerDTO.getVehicleIds().isEmpty()) {
+            throw new BusinessException(400, "调度失败：没有选择任何可用的车辆");
+        }
+
         // 1. 查询订单和车辆数据
         List<Orders> ordersList = ordersMapper.selectBatchIds(triggerDTO.getOrderIds());
         List<Vehicle> vehicleList = vehicleMapper.selectBatchIds(triggerDTO.getVehicleIds());
